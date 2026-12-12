@@ -29,29 +29,6 @@ jobs:
     permissions:
       contents: read
 
-  # The PR title is the squash-merge commit's subject: Conventional Commits
-  # (.config/committed.toml).
-  conventional-commit:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
-      - name: Install committed
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: cargo binstall -y committed
-      - name: Check PR title
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: >-
-          printf '%s\n' "$PR_TITLE"
-          | committed --config .config/committed.toml --commit-file -
-
   # The workflows' security lint (.github/zizmor.yml).
   zizmor:
     runs-on: ubuntu-latest

@@ -1,0 +1,21 @@
+name: PR title
+
+# The PR title is the squash-merge commit's subject: Conventional Commits,
+# with the organization's types (lsdocs/.github's pr-title.yml). Runs again
+# when the title is edited.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    uses: lsdocs/.github/.github/workflows/pr-title.yml@main
+    permissions:
+      pull-requests: read
