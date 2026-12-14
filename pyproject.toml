@@ -31,8 +31,8 @@ testpaths = ["crates/img-gen/tests"]
 [dependency-groups]
 dev = [
     "mypy==2.4.1",
-    "pre-commit==4.6.2",
-    "ruff==0.17.6",
+    "pre-commit==4.7.0",
+    "ruff==0.17.7",
 ]
 docs = [
     "myst-parser>=4.0.1",
