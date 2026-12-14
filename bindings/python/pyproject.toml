@@ -1,0 +1,36 @@
+[build-system]
+requires = ["maturin>=1.13.3,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "img-gen"
+# The version is the binding crate's (Cargo.toml), which release-plz bumps.
+dynamic = ["version"]
+description = "Generate images from a layout of layers (shapes, text, icons and images)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+# LICENSE.txt, not LICENSE: the sdist root also gets the img-gen crates' LICENSE.
+license-files = ["LICENSE.txt"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Artistic Software",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.urls]
+source = "https://github.com/lsdocs/img-gen"
+documentation = "https://lsdocs.github.io/img-gen"
+
+[tool.maturin]
+# The Rust extension is `img_gen._native`; the package in python/img_gen
+# re-exports it, with its type stubs (__init__.pyi, py.typed). Kept there,
+# they are in the sdist's wheels too. The dependencies' `pyo3` features are
+# set in Cargo.toml.
+python-source = "python"
+module-name = "img_gen._native"
+features = []

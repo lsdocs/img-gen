@@ -1,0 +1,28 @@
+[package]
+name = "img-gen-python"
+description = "Python bindings (pyo3) for img-gen."
+# Its own version (the PyPI package's), released with release-plz.
+version = "0.2.5"
+publish = false
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lib]
+# Imported as `img_gen._native` (re-exported by python/img_gen); see
+# pyproject.toml.
+name = "_native"
+crate-type = ["cdylib"]
+# Needs a Python interpreter to run; tested with pytest instead.
+test = false
+doctest = false
+
+[dependencies]
+img-gen = { path = "../../crates/img-gen", version = "0.2.5" }
+img-gen-renderer = { path = "../../crates/img-gen-renderer", version = "0.2.4", features = ["pyo3"] }
+img-gen-spec = { path = "../../crates/img-gen-spec", version = "0.2.4", features = ["pyo3"] }
+pyo3.workspace = true
+# The wheels' TLS backend (img-gen-renderer downloads fonts with reqwest).
+reqwest = { version = "0.13", features = ["default-tls"] }

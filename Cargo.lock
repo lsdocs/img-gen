@@ -1165,11 +1165,21 @@ version = "0.2.5"
 dependencies = [
  "img-gen-renderer",
  "img-gen-spec",
- "pyo3",
  "reqwest",
  "serde-saphyr",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "img-gen-python"
+version = "0.2.5"
+dependencies = [
+ "img-gen",
+ "img-gen-renderer",
+ "img-gen-spec",
+ "pyo3",
+ "reqwest",
 ]
 
 [[package]]

@@ -17,25 +17,9 @@ keywords = [
 ]
 categories = ["multimedia", "multimedia::images"]
 
-[lib]
-name = "img_gen"
-crate-type = ["cdylib", "lib"]
-
 [dependencies]
 img-gen-renderer = { path = "../img-gen-renderer", version = "0.2.4" }
 img-gen-spec = { path = "../img-gen-spec", version = "0.2.4" }
-pyo3 = { workspace = true, optional = true, features = ["extension-module"] }
-reqwest = { version = "0.13", optional = true, features = ["default-tls"] }
-tokio = { workspace = true, optional = true }
-
-[features]
-pyo3 = [
-    "dep:pyo3",
-    "dep:tokio",
-    "dep:reqwest",
-    "img-gen-spec/pyo3",
-    "img-gen-renderer/pyo3",
-]
 
 [dev-dependencies]
 reqwest = { version = "0.13", features = ["default-tls"] }

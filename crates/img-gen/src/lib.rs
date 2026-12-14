@@ -19,6 +19,3 @@ pub use img_gen_spec::{
     Rectangle, RegularPolygonSides, Size, SolidColor, Spread, TRANSPARENT, Typography,
     TypographyAlign, WIDTH, Weight,
 };
-
-#[cfg(feature = "pyo3")]
-mod python_binding;

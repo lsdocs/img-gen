@@ -1,6 +1,10 @@
+//! The `img_gen._native` Python module: img-gen's Python classes (the
+//! `pyo3` features of img-gen-spec and img-gen-renderer), re-exported by the
+//! `img_gen` package.
+
 use pyo3::prelude::*;
 
-use crate::{
+use img_gen::{
     Arc, Background, Border, ColorGradient, ColorKind, ConicalGradient, Corners, Debug, Ellipse,
     Font, Generator, Icon, Image, IrregularPolygonSides, Layer, LayerOffset, Layout, Line,
     LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets, RadialGradient,
@@ -8,8 +12,8 @@ use crate::{
 };
 
 /// This module exposes all the public Python API needed to generate images.
-#[pymodule]
-fn img_gen(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native")]
+fn img_gen_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Border>()?;
     m.add_class::<Background>()?;
     m.add_class::<Icon>()?;

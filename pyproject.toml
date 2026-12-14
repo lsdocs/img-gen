@@ -1,41 +1,37 @@
-[build-system]
-requires = ["maturin<2.0,>=1.13.3"]
-build-backend = "maturin"
-
+# Python tooling for this repository; never built or published. A uv
+# workspace: `uv sync` at the root installs the binding (bindings/python,
+# built with maturin) into one venv, from one lockfile (uv.lock).
 [project]
-name = "img-gen"
-requires-python = ">=3.10"
-license = "MIT"
-readme = "README.md"
-classifiers = [
-    "Programming Language :: Rust",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
-    "Topic :: Artistic Software",
-    "Topic :: Software Development :: Libraries",
-    "Topic :: Utilities",
-]
-dynamic = ["version"]
-dependencies = []
+name = "img-gen-workspace"
+version = "0.0.0"
+description = "Python dev environment for img-gen (not published)."
+requires-python = ">=3.11"
+classifiers = ["Private :: Do Not Upload"]
+dependencies = ["img-gen"]
 
-[tool.maturin]
-manifest-path = "crates/img-gen/Cargo.toml"
-features = ["pyo3"]
-include = ["crates/img-gen/tests/*.py", "LICENSE"]
-exclude = ["crates/img-gen/tests/*.rs"]
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["bindings/python"]
+
+[tool.uv.sources]
+img-gen = { workspace = true }
 
 [tool.mypy]
-files = ["img_gen.pyi", "tests/**/*.py"]
+files = ["bindings/python/python/img_gen", "crates/img-gen/tests/*.py"]
 
 [tool.pytest.ini_options]
 # spell-checker: disable-next-line
 minversion = "6.0"
 addopts = "-vv --durations=5"
+# The Python tests share their assets with the Rust tests there.
+testpaths = ["crates/img-gen/tests"]
 
 [dependency-groups]
 dev = [
     "mypy==2.4.1",
-    "pre-commit==4.6.2; python_version >= '3.11'",
+    "pre-commit==4.6.2",
     "ruff==0.17.6",
 ]
 docs = [
