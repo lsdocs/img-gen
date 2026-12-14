@@ -1,0 +1,24 @@
+name: Pages
+
+# Builds the Sphinx docs (`nur api`) and publishes them on GitHub Pages
+# (https://lsdocs.github.io/img-gen/).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    uses: lsdocs/.github/.github/workflows/pages.yml@main
+    with:
+      path: docs/_build/html
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

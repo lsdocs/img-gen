@@ -1,0 +1,81 @@
+name: Release check
+
+# The release PR (release-plz's, a draft until marked ready for review): a
+# dry run of the release once it is ready, and again on each update. Not in
+# ci.yml: its path filter skips a release PR that changes only changelogs.
+# On other pull requests every job is skipped.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The release PR, once marked ready for review: a dry run of the release.
+  # The crates, packaged and verify-built as crates.io would get them
+  # (fails until the upstream crates they need are published).
+  crates:
+    if: >-
+      github.event_name == 'pull_request'
+      && startsWith(github.head_ref, 'release-plz-')
+      && !github.event.pull_request.draft
+    uses: lsdocs/.github/.github/workflows/check-crates.yml@main
+    permissions:
+      contents: read
+
+  # tag.yml's builds, every target, with their dist checks (artifacts
+  # unused).
+  wheels:
+    if: >-
+      github.event_name == 'pull_request'
+      && startsWith(github.head_ref, 'release-plz-')
+      && !github.event.pull_request.draft
+    uses: lsdocs/.github/.github/workflows/build-wheels.yml@main
+    permissions:
+      contents: read
+    with:
+      working-directory: bindings/python
+      # The platforms of the earlier releases' wheels (more than
+      # build-wheels.yml's default).
+      targets: >-
+        ["x86_64-pc-windows-msvc", "i686-pc-windows-msvc",
+        "aarch64-pc-windows-msvc", "x86_64-apple-darwin", "aarch64-apple-darwin",
+        "x86_64-unknown-linux-gnu", "i686-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu", "armv7-unknown-linux-gnueabihf",
+        "s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu",
+        "x86_64-unknown-linux-musl", "i686-unknown-linux-musl",
+        "aarch64-unknown-linux-musl", "armv7-unknown-linux-musleabihf"]
+
+  # A binding version that release-plz would tag (no tag yet) must not be on
+  # PyPI already: tag.yml would add new wheels to that existing release (as
+  # when the seed tag img-gen-python/v0.2.5 is missing).
+  pypi-version:
+    if: >-
+      github.event_name == 'pull_request'
+      && startsWith(github.head_ref, 'release-plz-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the binding's version against its tags and PyPI
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' bindings/python/Cargo.toml | head -n 1)
+          tag="img-gen-python/v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag exists: the binding is not released by this PR."
+            exit 0
+          fi
+          status=$(curl -s --retry 3 -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/img-gen/$version/json")
+          case "$status" in
+            404) echo "img-gen $version is not on PyPI yet." ;;
+            200) echo "::error::img-gen $version is already on PyPI, but $tag does not exist."; exit 1 ;;
+            *) echo "::error::Could not check PyPI (HTTP $status)."; exit 1 ;;
+          esac

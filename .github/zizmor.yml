@@ -1,7 +1,9 @@
+# zizmor policy (lsdocs/.github's): the organization's own actions and workflows
+# by branch or tag, everything else by commit hash.
 rules:
   unpinned-uses:
     config:
       policies:
-        actions/*: ref-pin
-        github/*: ref-pin
-        dependabot/*: ref-pin
+        # The organization's own actions and workflows: a branch or tag.
+        "lsdocs/*": ref-pin
+        "*": hash-pin

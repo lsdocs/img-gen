@@ -1,8 +1,6 @@
 # img-gen
 
-[![Rust][rust-ci-badge]][rust-ci-link]
-[![Python][py-ci-badge]][py-ci-link]
-[![codecov][codecov-badge]][codecov-link]
+[![CI][ci-badge]][ci-link]
 
 Generate images from a deterministic data structure.
 
@@ -88,12 +86,8 @@ async fn main() {
 }
 ```
 
-[codecov-badge]: https://codecov.io/gh/2bndy5/img-gen/graph/badge.svg?token=QRODAHAOXL
-[codecov-link]: https://codecov.io/gh/2bndy5/img-gen
-[py-ci-badge]: https://github.com/2bndy5/img-gen/actions/workflows/python.yml/badge.svg
-[py-ci-link]: https://github.com/2bndy5/img-gen/actions/workflows/python.yml
-[rust-ci-badge]: https://github.com/2bndy5/img-gen/actions/workflows/rust.yml/badge.svg
-[rust-ci-link]: https://github.com/2bndy5/img-gen/actions/workflows/rust.yml
+[ci-badge]: https://github.com/lsdocs/img-gen/actions/workflows/ci.yml/badge.svg
+[ci-link]: https://github.com/lsdocs/img-gen/actions/workflows/ci.yml
 [img-gen-crate-badge]: https://img.shields.io/crates/v/img-gen
 [img-gen-crate-link]: https://crates.io/crates/img-gen
 [img-gen-crate-docs-badge]: https://img.shields.io/docsrs/img-gen
@@ -108,5 +102,5 @@ async fn main() {
 [img-gen-spec-crate-docs-link]: https://docs.rs/img-gen-spec/
 [pypi-badge]: https://img.shields.io/pypi/v/img-gen
 [pypi-link]: https://pypi.org/project/img-gen
-[gh-pages-link]: https://2bndy5.github.io/img-gen
-[gh-pages-badge]: https://img.shields.io/github/deployments/2bndy5/img-gen/github-pages?label=docs
+[gh-pages-link]: https://lsdocs.github.io/img-gen
+[gh-pages-badge]: https://img.shields.io/github/deployments/lsdocs/img-gen/github-pages?label=docs

@@ -38,7 +38,7 @@ DEFAULT_CSS_URL = (
 DEFAULT_RS_FILE = Path(
     "crates/img-gen-spec/src/validators/layers/colors/gradients/gradient_presets.rs"
 )
-DEFAULT_PYI_FILE = Path("img_gen.pyi")
+DEFAULT_PYI_FILE = Path("bindings/python/python/img_gen/__init__.pyi")
 
 COMMENT_LINE_RE = re.compile(r"^\s*//\s?")
 VARIANT_LINE_RE = re.compile(r"^\s*([A-Za-z0-9_]+)(?:\s*=\s*([0-9]+))?,\s*$")
@@ -476,7 +476,7 @@ def _replace_pyi_presets_block(pyi_src: str, rendered_stub: str) -> str:
     m = PYI_PRESETS_BLOCK_RE.search(pyi_src)
     if not m:
         raise RuntimeError(
-            "Could not locate class Presets(IntEnum) block in img_gen.pyi"
+            "Could not locate class Presets(IntEnum) block in the img_gen stubs"
         )
     replacement = f"class Presets(IntEnum):\n{rendered_stub}\n\nclass ColorGradient:"
     return pyi_src[: m.start()] + replacement + pyi_src[m.end() :]
@@ -558,13 +558,13 @@ def main(argv: list[str]) -> int:
         "-s",
         "--update-stubs",
         action="store_true",
-        help="Rewrite the Presets IntEnum block in img_gen.pyi",
+        help="Rewrite the Presets IntEnum block in the img_gen stubs",
     )
     parser.add_argument(
         "--stub-file",
         type=Path,
         default=DEFAULT_PYI_FILE,
-        help="Path to img_gen.pyi",
+        help="Path to the img_gen stubs (__init__.pyi)",
     )
 
     args = parser.parse_args(argv)

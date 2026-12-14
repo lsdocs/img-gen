@@ -23,7 +23,7 @@ from img_gen import (
 project = "img-gen"
 copyright = "2024, Brendan Doherty"
 author = "Brendan Doherty"
-REPO_URL = "https://github.com/2bndy5/img-gen"
+REPO_URL = "https://github.com/lsdocs/img-gen"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -63,7 +63,7 @@ html_theme_options = {
     },
     "repo_url": REPO_URL,
     "repo_name": "img-gen",
-    "site_url": "https://2bndy5.github.io/img-gen/",
+    "site_url": "https://lsdocs.github.io/img-gen/",
     "edit_uri": "blob/main/docs",
     "features": [
         "navigation.expand",
