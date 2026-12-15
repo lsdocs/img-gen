@@ -264,7 +264,6 @@ mod tests {
         let ellipse = Ellipse::default();
         let fontsource_client = FontSourceClient::new().unwrap();
         let renderer = Renderer::new(
-            resvg::usvg::Options::default(),
             std::sync::Arc::new(resvg::usvg::fontdb::Database::new()),
             &fontsource_client,
             &[],
@@ -299,7 +298,6 @@ mod tests {
         };
         let fontsource_client = FontSourceClient::new().unwrap();
         let renderer = Renderer::new(
-            resvg::usvg::Options::default(),
             std::sync::Arc::new(resvg::usvg::fontdb::Database::new()),
             &fontsource_client,
             &[],

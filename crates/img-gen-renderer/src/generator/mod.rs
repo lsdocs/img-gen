@@ -4,7 +4,7 @@ use fontsource_downloader::FontSourceClient;
 use pyo3::prelude::*;
 
 use image::RgbaImage;
-use resvg::usvg::{Options, fontdb};
+use resvg::usvg::fontdb;
 use sha2::{Digest, Sha256};
 use std::{
     borrow::Cow,
@@ -70,12 +70,7 @@ impl Generator {
             layout.size.height.unwrap_or(HEIGHT).get(),
         );
 
-        // Font resolution moved out of Options in resvg/usvg 0.51.
-        // Pass the cached font database separately to the renderer.
-        let opt = Options::default();
-
         let mut renderer = Renderer::new(
-            opt,
             self.fontdb.clone(),
             &self.fontsource_client,
             &self.external_resource_paths,

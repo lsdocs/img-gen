@@ -178,12 +178,12 @@ impl Renderer<'_> {
                 font: &font_resolver,
                 ..resvg::usvg::Resolvers::default()
             };
-            Tree::from_xmltree(&svg_doc, &self.svg_options, &resolvers).map_err(|source| {
-                ImgGenRendererError::ParseSvgFailed {
+            Tree::from_xmltree(&svg_doc, &resvg::usvg::Options::default(), &resolvers).map_err(
+                |source| ImgGenRendererError::ParseSvgFailed {
                     path: path.to_string(),
                     source,
-                }
-            })?
+                },
+            )?;
         };
         let width = size.width;
         let height = size.height;
