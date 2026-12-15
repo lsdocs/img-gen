@@ -4,7 +4,7 @@ use fontsource_downloader::FontSourceClient;
 use pyo3::prelude::*;
 
 use image::RgbaImage;
-use resvg::usvg::{Options, fontdb};
+use resvg::usvg::fontdb;
 use sha2::{Digest, Sha256};
 use std::{
     borrow::Cow,
@@ -70,15 +70,11 @@ impl Generator {
             layout.size.height.unwrap_or(HEIGHT).get(),
         );
 
-        // Create Options from the cached fontdb. This is cheap since we're just
-        // cloning Arcs and reusing the pre-loaded font database.
-        let opt = Options {
-            fontdb: self.fontdb.clone(),
-            ..Default::default()
-        };
-
-        let mut renderer =
-            Renderer::new(opt, &self.fontsource_client, &self.external_resource_paths);
+        let mut renderer = Renderer::new(
+            self.fontdb.clone(),
+            &self.fontsource_client,
+            &self.external_resource_paths,
+        );
         for layer in &layout.layers {
             renderer.render_layer(layer, &mut canvas).await?;
         }

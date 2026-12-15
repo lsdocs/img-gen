@@ -431,7 +431,7 @@ impl Renderer<'_> {
         self.font_cx
             .collection
             .register_fonts(Blob::from(font_data.clone()), None);
-        Arc::make_mut(&mut self.svg_options.fontdb).load_font_data(font_data);
+        Arc::make_mut(&mut self.svg_fontdb).load_font_data(font_data);
         self.loaded_font_paths.insert(canonical_path);
         Ok(())
     }

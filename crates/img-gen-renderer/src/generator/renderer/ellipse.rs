@@ -263,7 +263,11 @@ mod tests {
     fn non_op_render_arc() {
         let ellipse = Ellipse::default();
         let fontsource_client = FontSourceClient::new().unwrap();
-        let renderer = Renderer::new(resvg::usvg::Options::default(), &fontsource_client, &[]);
+        let renderer = Renderer::new(
+            std::sync::Arc::new(resvg::usvg::fontdb::Database::new()),
+            &fontsource_client,
+            &[],
+        );
         let mut canvas = RgbaImage::new(100, 100);
         renderer
             .render_arc_with_border(
@@ -293,7 +297,11 @@ mod tests {
             ..Default::default()
         };
         let fontsource_client = FontSourceClient::new().unwrap();
-        let renderer = Renderer::new(resvg::usvg::Options::default(), &fontsource_client, &[]);
+        let renderer = Renderer::new(
+            std::sync::Arc::new(resvg::usvg::fontdb::Database::new()),
+            &fontsource_client,
+            &[],
+        );
         let mut canvas = RgbaImage::new(100, 100);
         renderer
             .render_arc_with_border(
