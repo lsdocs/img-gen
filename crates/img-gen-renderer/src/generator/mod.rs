@@ -70,15 +70,16 @@ impl Generator {
             layout.size.height.unwrap_or(HEIGHT).get(),
         );
 
-        // Create Options from the cached fontdb. This is cheap since we're just
-        // cloning Arcs and reusing the pre-loaded font database.
-        let opt = Options {
-            fontdb: self.fontdb.clone(),
-            ..Default::default()
-        };
+        // Font resolution moved out of Options in resvg/usvg 0.51.
+        // Pass the cached font database separately to the renderer.
+        let opt = Options::default();
 
-        let mut renderer =
-            Renderer::new(opt, &self.fontsource_client, &self.external_resource_paths);
+        let mut renderer = Renderer::new(
+            opt,
+            self.fontdb.clone(),
+            &self.fontsource_client,
+            &self.external_resource_paths,
+        );
         for layer in &layout.layers {
             renderer.render_layer(layer, &mut canvas).await?;
         }

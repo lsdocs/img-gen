@@ -172,7 +172,13 @@ impl Renderer<'_> {
                 }
             };
             let (svg_doc, _font_families) = self.prefetch_svg_fonts(svg_data, path).await?;
-            Tree::from_xmltree(&svg_doc, &self.svg_options).map_err(|source| {
+            let fontdb = self.svg_fontdb.clone();
+            let font_resolver = resvg::usvg::FontdbResolver::new(move || fontdb);
+            let resolvers = resvg::usvg::Resolvers {
+                font: &font_resolver,
+                ..resvg::usvg::Resolvers::default()
+            };
+            Tree::from_xmltree(&svg_doc, &self.svg_options, &resolvers).map_err(|source| {
                 ImgGenRendererError::ParseSvgFailed {
                     path: path.to_string(),
                     source,

@@ -6,14 +6,14 @@ mod mask;
 mod polygon;
 mod rectangle;
 mod typography;
-use std::{collections::HashSet, path::PathBuf};
+use std::{collections::HashSet, path::PathBuf, sync::Arc};
 
 use fontsource_downloader::FontSourceClient;
 use image::{ImageBuffer, Pixel, RgbaImage, imageops::overlay};
 use parley::{FontContext, LayoutContext};
 use resvg::{
     tiny_skia::{FillRule, Paint, Path, Pixmap, Stroke, Transform},
-    usvg::Options,
+    usvg::{Options, fontdb},
 };
 use swash::scale::ScaleContext;
 
@@ -23,7 +23,8 @@ use crate::{
 };
 
 pub struct Renderer<'a> {
-    svg_options: Options<'a>,
+    svg_options: Options,
+    svg_fontdb: Arc<fontdb::Database>,
     font_cx: FontContext,
     layout_cx: LayoutContext<typography::TextBrush>,
     scale_cx: ScaleContext,
@@ -34,12 +35,14 @@ pub struct Renderer<'a> {
 
 impl<'a> Renderer<'a> {
     pub fn new(
-        options: Options<'a>,
+        options: Options,
+        fontdb: Arc<fontdb::Database>,
         fontsource_client: &'a FontSourceClient,
         external_resource_paths: &'a [PathBuf],
     ) -> Self {
         Renderer {
             svg_options: options,
+            svg_fontdb: fontdb,
             font_cx: FontContext::new(),
             layout_cx: LayoutContext::new(),
             scale_cx: ScaleContext::new(),
@@ -256,7 +259,7 @@ mod tests {
     #![allow(clippy::unwrap_used)]
 
     use super::Renderer;
-    use std::{collections::HashSet, path::PathBuf};
+    use std::{collections::HashSet, path::PathBuf, sync::Arc};
 
     use fontsource_downloader::FontSourceClient;
     use parley::{FontContext, LayoutContext};
@@ -268,6 +271,7 @@ mod tests {
         let renderer = Renderer {
             external_resource_paths: &[PathBuf::from("tests")],
             svg_options: Options::default(),
+            svg_fontdb: Arc::new(resvg::usvg::fontdb::Database::new()),
             font_cx: FontContext::default(),
             layout_cx: LayoutContext::default(),
             scale_cx: ScaleContext::default(),
