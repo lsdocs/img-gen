@@ -183,7 +183,7 @@ impl Renderer<'_> {
                     path: path.to_string(),
                     source,
                 },
-            )?;
+            )?
         };
         let width = size.width;
         let height = size.height;
