@@ -109,6 +109,7 @@ async fn layer_origin_positions_layer_offset() {
     let generator = Generator::new(vec![], None).unwrap();
     let image = generator.render(layout).await.unwrap();
 
-    assert_eq!(image.data.get_pixel(8, 9).0, [255, 0, 0, 255]);
+    assert_eq!(image.data.get_pixel(5, 7).0, [255, 0, 0, 255]);
+    assert_eq!(image.data.get_pixel(8, 9).0, [0, 0, 0, 0]);
     assert_eq!(image.data.get_pixel(1, 1).0, [0, 0, 0, 0]);
 }

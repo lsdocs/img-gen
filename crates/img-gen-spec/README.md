@@ -8,8 +8,9 @@ to the `Generator` API in [`img-gen-renderer`][render-crate] crate.
 
 Layer `origin` controls the reference point for the layer's `offset`; it defaults to
 `start top`. Supported points are `start`, `center`, or `end` horizontally and `top`,
-`center`, or `bottom` vertically. The layer's drawable attributes remain positioned
-relative to the layer's top-left corner.
+`center`, or `bottom` vertically. Positive offsets on `end` and `bottom` axes move the
+layer inward; on other axes they move it right or down. The layer's drawable attributes
+remain positioned relative to the layer's top-left corner.
 
 ## Examples
 

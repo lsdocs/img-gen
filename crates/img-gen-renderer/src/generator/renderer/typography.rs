@@ -1,4 +1,4 @@
-use super::{ConcreteSize, Renderer, fonts::to_font_query};
+use super::{ConcreteSize, Renderer, clamp_coordinate, fonts::to_font_query};
 use crate::{
     Border, ColorKind, Font, ImgGenRendererError, Layer, LayerOffset, Line, Result, TypographyAlign,
 };
@@ -170,7 +170,7 @@ impl Renderer<'_> {
                 Self::vertical_alignment_offset(&l.align, max_height, effective_text_height);
             let text_offset = LayerOffset {
                 x: offset.x,
-                y: offset.y + vertical_offset as i32,
+                y: clamp_coordinate(i64::from(offset.y) + vertical_offset),
             };
             let render = RenderTextParams {
                 color: &l.color,

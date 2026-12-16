@@ -209,23 +209,32 @@ impl<'a> Renderer<'a> {
             LayerOrigin::EndCenter => (AxisAnchor::End, AxisAnchor::Center),
             LayerOrigin::EndBottom => (AxisAnchor::End, AxisAnchor::End),
         };
-        let x = Self::axis_anchor_offset(layout_size.width, layer_size.width, horizontal);
-        let y = Self::axis_anchor_offset(layout_size.height, layer_size.height, vertical);
         LayerOffset {
-            x: layer.offset.x.saturating_add(x),
-            y: layer.offset.y.saturating_add(y),
+            x: Self::axis_anchor_offset(
+                layout_size.width,
+                layer_size.width,
+                layer.offset.x,
+                horizontal,
+            ),
+            y: Self::axis_anchor_offset(
+                layout_size.height,
+                layer_size.height,
+                layer.offset.y,
+                vertical,
+            ),
         }
     }
 
-    fn axis_anchor_offset(layout: u32, layer: u32, anchor: AxisAnchor) -> i32 {
+    fn axis_anchor_offset(layout: u32, layer: u32, offset: i32, anchor: AxisAnchor) -> i32 {
         let layout = i64::from(layout);
         let layer = i64::from(layer);
-        let offset = match anchor {
-            AxisAnchor::Start => 0,
-            AxisAnchor::Center => (layout - layer).div_euclid(2),
-            AxisAnchor::End => layout - layer,
+        let offset = i64::from(offset);
+        let position = match anchor {
+            AxisAnchor::Start => offset,
+            AxisAnchor::Center => (layout - layer).div_euclid(2) + offset,
+            AxisAnchor::End => layout - layer - offset,
         };
-        offset.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
+        clamp_coordinate(position)
     }
 
     pub(super) fn find_ext_resource_path<P: AsRef<std::path::Path>>(
@@ -244,6 +253,10 @@ impl<'a> Renderer<'a> {
         }
         None
     }
+}
+
+fn clamp_coordinate(value: i64) -> i32 {
+    value.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
 }
 
 #[derive(Clone, Copy)]
@@ -338,14 +351,14 @@ mod tests {
         let cases = [
             (LayerOrigin::StartTop, LayerOffset { x: 3, y: -2 }),
             (LayerOrigin::StartCenter, LayerOffset { x: 3, y: 33 }),
-            (LayerOrigin::StartBottom, LayerOffset { x: 3, y: 68 }),
+            (LayerOrigin::StartBottom, LayerOffset { x: 3, y: 72 }),
             (LayerOrigin::CenterTop, LayerOffset { x: 43, y: -2 }),
             (LayerOrigin::Center, LayerOffset { x: 43, y: 33 }),
             (LayerOrigin::CenterCenter, LayerOffset { x: 43, y: 33 }),
-            (LayerOrigin::CenterBottom, LayerOffset { x: 43, y: 68 }),
-            (LayerOrigin::EndTop, LayerOffset { x: 83, y: -2 }),
-            (LayerOrigin::EndCenter, LayerOffset { x: 83, y: 33 }),
-            (LayerOrigin::EndBottom, LayerOffset { x: 83, y: 68 }),
+            (LayerOrigin::CenterBottom, LayerOffset { x: 43, y: 72 }),
+            (LayerOrigin::EndTop, LayerOffset { x: 77, y: -2 }),
+            (LayerOrigin::EndCenter, LayerOffset { x: 77, y: 33 }),
+            (LayerOrigin::EndBottom, LayerOffset { x: 77, y: 72 }),
         ];
 
         for (origin, expected) in cases {
@@ -359,5 +372,32 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn layer_origin_extreme_offsets_do_not_overflow() {
+        let size = ConcreteSize {
+            width: 100,
+            height: 80,
+        };
+        let layer_size = ConcreteSize {
+            width: 20,
+            height: 10,
+        };
+        let layer = Layer {
+            origin: LayerOrigin::EndBottom,
+            offset: LayerOffset {
+                x: i32::MIN,
+                y: i32::MAX,
+            },
+            ..Default::default()
+        };
+        assert_eq!(
+            Renderer::resolve_layer_offset(&layer, size, layer_size),
+            LayerOffset {
+                x: i32::MAX,
+                y: -2147483577
+            }
+        );
     }
 }
