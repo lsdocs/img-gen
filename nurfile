@@ -69,6 +69,14 @@ def "nur test lcov" [] {
 }
 
 
+# Run Rust workspace tests and generate an lcov report.
+#
+# Requires cargo-llvm-cov and the llvm-tools-preview Rust component.
+def "nur coverage" [] {
+    run-cmd cargo llvm-cov --workspace --lcov --output-path lcov.info
+}
+
+
 # Install Node.js and/or python bindings.
 #
 # Uses `yarn` and `uv` to build development (debug profile) versions

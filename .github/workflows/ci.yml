@@ -29,6 +29,27 @@ jobs:
     permissions:
       contents: read
 
+  coverage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: lsdocs/.github/.github/setup-repo@main
+      - name: Install coverage tools
+        run: |
+          rustup component add llvm-tools-preview
+          cargo binstall --no-confirm cargo-llvm-cov --version 0.9.4
+      - name: Generate coverage report
+        run: nur coverage
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: lcov.info
+          disable_search: true
+          fail_ci_if_error: true
+
   # The workflows' security lint (.github/zizmor.yml).
   zizmor:
     runs-on: ubuntu-latest
