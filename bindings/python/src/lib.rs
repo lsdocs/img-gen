@@ -6,8 +6,8 @@ use pyo3::prelude::*;
 
 use img_gen::{
     Arc, Background, Border, ColorGradient, ColorKind, ConicalGradient, Corners, Debug, Ellipse,
-    Font, Generator, Icon, Image, IrregularPolygonSides, Layer, LayerOffset, Layout, Line,
-    LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets, RadialGradient,
+    Font, Generator, Icon, Image, IrregularPolygonSides, Layer, LayerOffset, LayerOrigin, Layout,
+    Line, LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets, RadialGradient,
     Rectangle, RegularPolygonSides, Size, SolidColor, Spread, Typography, TypographyAlign, Weight,
 };
 
@@ -28,6 +28,7 @@ fn img_gen_module(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<IrregularPolygonSides>()?;
     m.add_class::<Font>()?;
     m.add_class::<LayerOffset>()?;
+    m.add_class::<LayerOrigin>()?;
     m.add_class::<Layer>()?;
     m.add_class::<Layout>()?;
     m.add_class::<Line>()?;

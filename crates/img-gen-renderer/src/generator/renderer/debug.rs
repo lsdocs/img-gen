@@ -2,7 +2,7 @@ use image::{Rgba, RgbaImage};
 use parley::{Alignment, TextWrapMode};
 
 use super::{
-    ConcreteSize, Renderer,
+    ConcreteSize, Renderer, clamp_coordinate,
     typography::{RenderTextParams, TextMeasureParams},
 };
 use crate::{Border, Font, Layer, LayerOffset, Layout, Line, Rectangle, Result, SolidColor};
@@ -49,7 +49,7 @@ impl Renderer<'_> {
                 }),
                 ..Default::default()
             };
-            self.render_rectangle(&outline_layer, layout_cs, canvas)?;
+            self.render_rectangle(&outline_layer, layout_cs, outline_layer.offset, canvas)?;
             let font_size = 12.0;
             let font = Font::default();
             let line = Line::default();
@@ -73,7 +73,12 @@ impl Renderer<'_> {
                 }),
                 ..Default::default()
             };
-            self.render_rectangle(&layout_top_bg, layout_top_bg_size, canvas)?;
+            self.render_rectangle(
+                &layout_top_bg,
+                layout_top_bg_size,
+                layout_top_bg.offset,
+                canvas,
+            )?;
             let text_offset = LayerOffset {
                 x: layout_top_offset.x + Self::DEBUG_LABEL_PADDING as i32,
                 y: layout_top_offset.y
@@ -125,7 +130,12 @@ impl Renderer<'_> {
                 }),
                 ..Default::default()
             };
-            self.render_rectangle(&layout_bottom_bg, layout_bottom_bg_size, canvas)?;
+            self.render_rectangle(
+                &layout_bottom_bg,
+                layout_bottom_bg_size,
+                layout_bottom_bg.offset,
+                canvas,
+            )?;
             let text_offset = LayerOffset {
                 x: layout_bottom_offset.x + Self::DEBUG_LABEL_PADDING as i32,
                 y: layout_bottom_offset.y
@@ -152,13 +162,14 @@ impl Renderer<'_> {
 
             for (index, layer) in layout.layers.iter().enumerate() {
                 let layer_cs = ConcreteSize::for_layer(layer.size, (&layout.size).into());
+                let layer_offset = Self::resolve_layer_offset(layer, layout_cs, layer_cs);
                 // add 1px to each dimension for the outline (zero-based border), clamped to canvas
                 let outline_cs = ConcreteSize {
                     width: (layer_cs.width + 1).min(canvas.width()),
                     height: (layer_cs.height + 1).min(canvas.height()),
                 };
                 let layer_outline = Layer {
-                    offset: layer.offset,
+                    offset: layer_offset,
                     rectangle: Some(Rectangle {
                         color: SolidColor::new(0, 0, 0, 0).into(),
                         border: Some(Border {
@@ -169,12 +180,12 @@ impl Renderer<'_> {
                     }),
                     ..Default::default()
                 };
-                self.render_rectangle(&layer_outline, outline_cs, canvas)?;
+                self.render_rectangle(&layer_outline, outline_cs, layer_offset, canvas)?;
                 // Top-left label: show index and layer offset
-                let top_label = format!(" {} - {}, {} ", index + 1, layer.offset.x, layer.offset.y);
+                let top_label = format!(" {} - {}, {} ", index + 1, layer_offset.x, layer_offset.y);
                 let top_offset = LayerOffset {
-                    x: layer.offset.x.max(0) + 1,
-                    y: layer.offset.y.max(0) + 1,
+                    x: layer_offset.x.max(0).saturating_add(1),
+                    y: layer_offset.y.max(0).saturating_add(1),
                 };
                 let top_size = self
                     .measure_debug_label(&top_label, font_size, layer_cs.width as f32, &font, &line)
@@ -192,12 +203,16 @@ impl Renderer<'_> {
                     }),
                     ..Default::default()
                 };
-                self.render_rectangle(&top_bg, top_bg_size, canvas)?;
+                self.render_rectangle(&top_bg, top_bg_size, top_bg.offset, canvas)?;
                 let text_offset = LayerOffset {
-                    x: top_offset.x + Self::DEBUG_LABEL_PADDING as i32,
-                    y: top_offset.y
-                        + Self::DEBUG_LABEL_PADDING as i32
-                        + Self::DEBUG_LABEL_TEXT_Y_SHIFT,
+                    x: clamp_coordinate(
+                        i64::from(top_offset.x) + i64::from(Self::DEBUG_LABEL_PADDING),
+                    ),
+                    y: clamp_coordinate(
+                        i64::from(top_offset.y)
+                            + i64::from(Self::DEBUG_LABEL_PADDING)
+                            + i64::from(Self::DEBUG_LABEL_TEXT_Y_SHIFT),
+                    ),
                 };
                 self.render_text(
                     canvas,
@@ -232,11 +247,16 @@ impl Renderer<'_> {
                 if bottom_size.width > 0 && bottom_size.height > 0 {
                     let bottom_bg_size = Self::debug_label_background_size(bottom_size);
                     // place label near bottom-right corner inside the layer bounds
-                    let bx = (layer.offset.x + layer_cs.width as i32 - bottom_bg_size.width as i32)
-                        .max(0);
-                    let by = (layer.offset.y + layer_cs.height as i32
-                        - bottom_bg_size.height as i32)
-                        .max(0);
+                    let bx = clamp_coordinate(
+                        (i64::from(layer_offset.x) + i64::from(layer_cs.width)
+                            - i64::from(bottom_bg_size.width))
+                        .max(0),
+                    );
+                    let by = clamp_coordinate(
+                        (i64::from(layer_offset.y) + i64::from(layer_cs.height)
+                            - i64::from(bottom_bg_size.height))
+                        .max(0),
+                    );
                     let bottom_offset = LayerOffset { x: bx, y: by };
                     let bottom_bg = Layer {
                         offset: bottom_offset,
@@ -250,12 +270,16 @@ impl Renderer<'_> {
                         }),
                         ..Default::default()
                     };
-                    self.render_rectangle(&bottom_bg, bottom_bg_size, canvas)?;
+                    self.render_rectangle(&bottom_bg, bottom_bg_size, bottom_bg.offset, canvas)?;
                     let text_offset = LayerOffset {
-                        x: bottom_offset.x + Self::DEBUG_LABEL_PADDING as i32,
-                        y: bottom_offset.y
-                            + Self::DEBUG_LABEL_PADDING as i32
-                            + Self::DEBUG_LABEL_TEXT_Y_SHIFT,
+                        x: clamp_coordinate(
+                            i64::from(bottom_offset.x) + i64::from(Self::DEBUG_LABEL_PADDING),
+                        ),
+                        y: clamp_coordinate(
+                            i64::from(bottom_offset.y)
+                                + i64::from(Self::DEBUG_LABEL_PADDING)
+                                + i64::from(Self::DEBUG_LABEL_TEXT_Y_SHIFT),
+                        ),
                     };
                     self.render_text(
                         canvas,

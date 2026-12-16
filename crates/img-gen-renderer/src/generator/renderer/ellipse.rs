@@ -218,11 +218,12 @@ impl Renderer<'_> {
         &self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         if let Some(l) = layer.ellipse.as_ref() {
             if l.arc.is_some() && l.border.is_some() && !l.border_to_origin {
-                self.render_arc_with_border(l, size, &layer.offset, canvas)?;
+                self.render_arc_with_border(l, size, &offset, canvas)?;
             } else {
                 let border_width = l.border.as_ref().map_or(0, |b| b.width.get());
                 let inset = border_width as f32 / 2.0;
@@ -241,7 +242,7 @@ impl Renderer<'_> {
                     )
                     .ok_or(ImgGenRendererError::InvalidPathBounds { shape: "ellipse" })?
                 };
-                Self::render_shape(path, &l.color, size, &layer.offset, &l.border, canvas)?;
+                Self::render_shape(path, &l.color, size, &offset, &l.border, canvas)?;
             }
         }
         Ok(())

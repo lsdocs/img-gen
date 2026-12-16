@@ -1,8 +1,8 @@
 use pyo3::prelude::*;
 
 use crate::{
-    Background, Debug, Ellipse, Icon, Layer, LayerOffset, Layout, Mask, Polygon, Rectangle, Size,
-    SolidColor, Typography,
+    Background, Debug, Ellipse, Icon, Layer, LayerOffset, LayerOrigin, Layout, Mask, Polygon,
+    Rectangle, Size, SolidColor, Typography,
 };
 
 #[pymethods]
@@ -67,8 +67,8 @@ impl Layer {
     /// Creates a layer from optional geometry and drawable attributes.
     #[new]
     #[pyo3(
-        text_signature = "(size: Size | None = None, offset: Offset | None = None, background: Background | None = None, ellipse: Ellipse | None = None, rectangle: Rectangle | None = None, polygon: Polygon | None = None, icon: Icon | None = None, typography: Typography | None = None, mask: Mask | None = None) -> Layer",
-        signature = (size = None, offset = None, background = None, ellipse = None, rectangle = None, polygon = None, icon = None, typography = None, mask = None)
+        text_signature = "(size: Size | None = None, offset: Offset | None = None, background: Background | None = None, ellipse: Ellipse | None = None, rectangle: Rectangle | None = None, polygon: Polygon | None = None, icon: Icon | None = None, typography: Typography | None = None, mask: Mask | None = None, origin: LayerOrigin | None = None) -> Layer",
+        signature = (size = None, offset = None, background = None, ellipse = None, rectangle = None, polygon = None, icon = None, typography = None, mask = None, origin = None)
     )]
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -81,10 +81,12 @@ impl Layer {
         icon: Option<Icon>,
         typography: Option<Typography>,
         mask: Option<Mask>,
+        origin: Option<LayerOrigin>,
     ) -> Self {
         Self {
             size,
             offset: offset.unwrap_or_default(),
+            origin: origin.unwrap_or_default(),
             background,
             rectangle,
             ellipse,

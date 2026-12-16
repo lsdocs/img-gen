@@ -1,7 +1,8 @@
 use std::num::NonZeroU32;
 
 use img_gen::{
-    Border, Corners, Generator, Layer, LayerOffset, Layout, Rectangle, Size, SolidColor,
+    Border, Corners, Generator, Layer, LayerOffset, LayerOrigin, Layout, Rectangle, Size,
+    SolidColor,
 };
 
 #[tokio::test]
@@ -77,7 +78,38 @@ async fn render() {
         };
         layout.layers.push(layer);
     }
+
     let generator = Generator::new(vec![], None).unwrap();
     let img = generator.render(layout).await.unwrap();
     img.save("tests/out/test_rectangle.png").unwrap();
+}
+
+#[tokio::test]
+async fn layer_origin_positions_layer_offset() {
+    let layout = Layout {
+        size: Size {
+            width: NonZeroU32::new(10),
+            height: NonZeroU32::new(10),
+        },
+        layers: vec![Layer {
+            size: Some(Size {
+                width: NonZeroU32::new(4),
+                height: NonZeroU32::new(2),
+            }),
+            offset: LayerOffset { x: 1, y: 1 },
+            origin: LayerOrigin::EndBottom,
+            rectangle: Some(Rectangle {
+                color: SolidColor::new(255, 0, 0, 255).into(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let generator = Generator::new(vec![], None).unwrap();
+    let image = generator.render(layout).await.unwrap();
+
+    assert_eq!(image.data.get_pixel(5, 7).0, [255, 0, 0, 255]);
+    assert_eq!(image.data.get_pixel(8, 9).0, [0, 0, 0, 0]);
+    assert_eq!(image.data.get_pixel(1, 1).0, [0, 0, 0, 0]);
 }

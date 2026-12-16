@@ -6,6 +6,12 @@ This crate provides an API to create a deterministic structure for generating im
 It does not generate images on its own. Rather, this crate's API is used as a parameter
 to the `Generator` API in [`img-gen-renderer`][render-crate] crate.
 
+Layer `origin` controls the reference point for the layer's `offset`; it defaults to
+`start top`. Supported points are `start`, `center`, or `end` horizontally and `top`,
+`center`, or `bottom` vertically. Positive offsets on `end` and `bottom` axes move the
+layer inward; on other axes they move it right or down. The layer's drawable attributes
+remain positioned relative to the layer's top-left corner.
+
 ## Examples
 
 The easiest way to use this API is to deserialize a YAML or JSON string.

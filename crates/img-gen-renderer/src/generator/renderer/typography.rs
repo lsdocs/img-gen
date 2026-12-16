@@ -1,4 +1,4 @@
-use super::{ConcreteSize, Renderer, fonts::to_font_query};
+use super::{ConcreteSize, Renderer, clamp_coordinate, fonts::to_font_query};
 use crate::{
     Border, ColorKind, Font, ImgGenRendererError, Layer, LayerOffset, Line, Result, TypographyAlign,
 };
@@ -101,6 +101,7 @@ impl Renderer<'_> {
         &mut self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         if let Some(l) = layer.typography.as_ref() {
@@ -168,8 +169,8 @@ impl Renderer<'_> {
             let vertical_offset =
                 Self::vertical_alignment_offset(&l.align, max_height, effective_text_height);
             let text_offset = LayerOffset {
-                x: layer.offset.x,
-                y: layer.offset.y + vertical_offset as i32,
+                x: offset.x,
+                y: clamp_coordinate(i64::from(offset.y) + vertical_offset),
             };
             let render = RenderTextParams {
                 color: &l.color,

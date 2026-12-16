@@ -14,8 +14,8 @@
 pub use img_gen_renderer::{Generator, Image, ImgGenRendererError, Result};
 pub use img_gen_spec::{
     Arc, Background, Border, ColorGradient, ColorKind, ConicalGradient, Corners, Debug, Ellipse,
-    Font, HEIGHT, Icon, IrregularPolygonSides, Layer, LayerOffset, Layout, Line, LineHeight,
-    LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets, RadialGradient,
-    Rectangle, RegularPolygonSides, Size, SolidColor, Spread, TRANSPARENT, Typography,
-    TypographyAlign, WIDTH, Weight,
+    Font, HEIGHT, Icon, IrregularPolygonSides, Layer, LayerOffset, LayerOrigin, Layout, Line,
+    LineHeight, LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets,
+    RadialGradient, Rectangle, RegularPolygonSides, Size, SolidColor, Spread, TRANSPARENT,
+    Typography, TypographyAlign, WIDTH, Weight,
 };

@@ -9,7 +9,7 @@ use resvg::{
     usvg::{Tree, roxmltree},
 };
 
-use crate::{ImgGenRendererError, Layer, PreserveAspect, Result};
+use crate::{ImgGenRendererError, Layer, LayerOffset, PreserveAspect, Result};
 
 use super::{ConcreteSize, Renderer};
 
@@ -18,6 +18,7 @@ impl Renderer<'_> {
         &mut self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         if let Some(l) = layer.background.as_ref() {
@@ -44,7 +45,7 @@ impl Renderer<'_> {
             }
 
             if let Some(img) = img {
-                overlay(canvas, &img, layer.offset.x.into(), layer.offset.y.into());
+                overlay(canvas, &img, offset.x.into(), offset.y.into());
             }
         }
         Ok(())
@@ -54,6 +55,7 @@ impl Renderer<'_> {
         &mut self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         if let Some(l) = layer.icon.as_ref() {
@@ -69,7 +71,7 @@ impl Renderer<'_> {
                 Self::colorize(color, &mut img, true);
             }
 
-            overlay(canvas, &img, layer.offset.x.into(), layer.offset.y.into());
+            overlay(canvas, &img, offset.x.into(), offset.y.into());
         }
         Ok(())
     }
