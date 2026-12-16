@@ -177,9 +177,7 @@ def "nur ci" [] {
     nur test
     nur test lcov
     nur test py --clean
-    run-cmd uv run mypy
-    run-cmd uvx --from "maturin>=1.13.3,<2.0" maturin sdist -m bindings/python/Cargo.toml -o target/sdist
-    run-cmd uv run pre-commit run --all-files
+    nur pre-commit
 }
 
 
