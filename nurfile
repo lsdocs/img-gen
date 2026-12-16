@@ -182,7 +182,8 @@ alias "nur pre" = nur pre-commit
 # sdist (as tag.yml builds it) and the pre-commit hooks.
 def "nur ci" [] {
     nur lint --check
-    run-cmd cargo test --workspace
+    nur test
+    nur test lcov
     nur test py --clean
     run-cmd uv run mypy
     run-cmd uvx --from "maturin>=1.13.3,<2.0" maturin sdist -m bindings/python/Cargo.toml -o target/sdist
