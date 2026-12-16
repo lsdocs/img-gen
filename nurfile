@@ -37,7 +37,7 @@ def "nur test" [
         --color always
         --profile $profile
     ]
-    run-cmd ...$cmd
+    run-cmd mise exec --env test -- ...$cmd
 }
 
 
@@ -56,7 +56,7 @@ def "nur test html" [
     } else {
         []
     }
-    run-cmd cargo llvm-cov report --html ...$args
+    run-cmd mise exec --env test -- cargo llvm-cov report --html ...$args
 }
 
 
@@ -65,7 +65,7 @@ def "nur test html" [
 # Requires cargo-llvm-cov installed.
 # Useful for codecov uploads or VSCode extensions like "Coverage Gutters".
 def "nur test lcov" [] {
-    run-cmd cargo llvm-cov report --lcov --output-path lcov.info
+    run-cmd mise exec --env test -- cargo llvm-cov report --lcov --output-path lcov.info
 }
 
 
@@ -174,11 +174,10 @@ alias "nur pre" = nur pre-commit
 # sdist (as tag.yml builds it) and the pre-commit hooks.
 def "nur ci" [] {
     nur lint --check
-    run-cmd cargo test --workspace
+    nur test
+    nur test lcov
     nur test py --clean
-    run-cmd uv run mypy
-    run-cmd uvx --from "maturin>=1.13.3,<2.0" maturin sdist -m bindings/python/Cargo.toml -o target/sdist
-    run-cmd uv run pre-commit run --all-files
+    nur pre-commit
 }
 
 
