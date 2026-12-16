@@ -37,7 +37,7 @@ def "nur test" [
         --color always
         --profile $profile
     ]
-    run-cmd ...$cmd
+    run-cmd mise exec --env test -- ...$cmd
 }
 
 
@@ -56,7 +56,7 @@ def "nur test html" [
     } else {
         []
     }
-    run-cmd cargo llvm-cov report --html ...$args
+    run-cmd mise exec --env test -- cargo llvm-cov report --html ...$args
 }
 
 
@@ -65,15 +65,7 @@ def "nur test html" [
 # Requires cargo-llvm-cov installed.
 # Useful for codecov uploads or VSCode extensions like "Coverage Gutters".
 def "nur test lcov" [] {
-    run-cmd cargo llvm-cov report --lcov --output-path lcov.info
-}
-
-
-# Run Rust workspace tests and generate an lcov report.
-#
-# Requires cargo-llvm-cov and the llvm-tools-preview Rust component.
-def "nur coverage" [] {
-    run-cmd cargo llvm-cov --workspace --lcov --output-path lcov.info
+    run-cmd mise exec --env test -- cargo llvm-cov report --lcov --output-path lcov.info
 }
 
 
