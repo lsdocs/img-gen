@@ -14,10 +14,10 @@
 pub mod validators;
 pub use validators::{
     Arc, Background, Border, ColorGradient, ColorKind, ConicalGradient, Corners, Debug, Ellipse,
-    Font, HEIGHT, Icon, IrregularPolygonSides, Layer, LayerOffset, Layout, Line, LineHeight,
-    LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets, RadialGradient,
-    Rectangle, RegularPolygonSides, Size, SolidColor, Spread, TRANSPARENT, Typography,
-    TypographyAlign, WIDTH, Weight,
+    Font, HEIGHT, Icon, IrregularPolygonSides, Layer, LayerOffset, LayerOrigin, Layout, Line,
+    LineHeight, LinearGradient, Mask, Polygon, PolygonSides, PreserveAspect, Presets,
+    RadialGradient, Rectangle, RegularPolygonSides, Size, SolidColor, Spread, TRANSPARENT,
+    Typography, TypographyAlign, WIDTH, Weight,
 };
 
 /// Error types returned while parsing or validating image generation specifications.

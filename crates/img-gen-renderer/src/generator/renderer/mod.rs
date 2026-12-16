@@ -18,7 +18,7 @@ use resvg::{
 use swash::scale::ScaleContext;
 
 use crate::{
-    Border, ColorKind, ImgGenRendererError, Layer, LayerOffset, Result, Size,
+    Border, ColorKind, ImgGenRendererError, Layer, LayerOffset, LayerOrigin, Result, Size,
     validators::{HEIGHT, WIDTH},
 };
 
@@ -158,17 +158,19 @@ impl<'a> Renderer<'a> {
     pub async fn render_layer(&mut self, layer: &Layer, canvas: &mut RgbaImage) -> Result<()> {
         let layout_size = ConcreteSize::for_canvas(canvas);
         let size = ConcreteSize::for_layer(layer.size, layout_size);
+        let offset = Self::resolve_layer_offset(layer, layout_size, size);
         if let Some(layer_mask) = layer.mask.as_ref() {
             let mut layer_canvas = RgbaImage::new(canvas.width(), canvas.height());
-            self.render_layer_unmasked(layer, size, &mut layer_canvas)
+            self.render_layer_unmasked(layer, size, offset, &mut layer_canvas)
                 .await?;
-            self.apply_layer_mask(layer, layer_mask, &mut layer_canvas)
+            self.apply_layer_mask(layer, layer_mask, offset, &mut layer_canvas)
                 .await?;
             overlay(canvas, &layer_canvas, 0, 0);
             Ok(())
         } else {
             // Fast path: render directly when no mask is defined for this layer.
-            self.render_layer_unmasked(layer, size, canvas).await
+            self.render_layer_unmasked(layer, size, offset, canvas)
+                .await
         }
     }
 
@@ -176,16 +178,54 @@ impl<'a> Renderer<'a> {
         &mut self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         // Render layer attributes in order of priority.
-        self.render_background(layer, size, canvas).await?;
-        self.render_rectangle(layer, size, canvas)?;
-        self.render_ellipse(layer, size, canvas)?;
-        self.render_polygon(layer, size, canvas)?;
-        self.render_icon(layer, size, canvas).await?;
-        self.render_typography(layer, size, canvas).await?;
+        self.render_background(layer, size, offset, canvas).await?;
+        self.render_rectangle(layer, size, offset, canvas)?;
+        self.render_ellipse(layer, size, offset, canvas)?;
+        self.render_polygon(layer, size, offset, canvas)?;
+        self.render_icon(layer, size, offset, canvas).await?;
+        self.render_typography(layer, size, offset, canvas).await?;
         Ok(())
+    }
+
+    pub(super) fn resolve_layer_offset(
+        layer: &Layer,
+        layout_size: ConcreteSize,
+        layer_size: ConcreteSize,
+    ) -> LayerOffset {
+        let (horizontal, vertical) = match layer.origin {
+            LayerOrigin::StartTop => (AxisAnchor::Start, AxisAnchor::Start),
+            LayerOrigin::StartCenter => (AxisAnchor::Start, AxisAnchor::Center),
+            LayerOrigin::StartBottom => (AxisAnchor::Start, AxisAnchor::End),
+            LayerOrigin::CenterTop => (AxisAnchor::Center, AxisAnchor::Start),
+            LayerOrigin::Center | LayerOrigin::CenterCenter => {
+                (AxisAnchor::Center, AxisAnchor::Center)
+            }
+            LayerOrigin::CenterBottom => (AxisAnchor::Center, AxisAnchor::End),
+            LayerOrigin::EndTop => (AxisAnchor::End, AxisAnchor::Start),
+            LayerOrigin::EndCenter => (AxisAnchor::End, AxisAnchor::Center),
+            LayerOrigin::EndBottom => (AxisAnchor::End, AxisAnchor::End),
+        };
+        let x = Self::axis_anchor_offset(layout_size.width, layer_size.width, horizontal);
+        let y = Self::axis_anchor_offset(layout_size.height, layer_size.height, vertical);
+        LayerOffset {
+            x: layer.offset.x.saturating_add(x),
+            y: layer.offset.y.saturating_add(y),
+        }
+    }
+
+    fn axis_anchor_offset(layout: u32, layer: u32, anchor: AxisAnchor) -> i32 {
+        let layout = i64::from(layout);
+        let layer = i64::from(layer);
+        let offset = match anchor {
+            AxisAnchor::Start => 0,
+            AxisAnchor::Center => (layout - layer).div_euclid(2),
+            AxisAnchor::End => layout - layer,
+        };
+        offset.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
     }
 
     pub(super) fn find_ext_resource_path<P: AsRef<std::path::Path>>(
@@ -204,6 +244,13 @@ impl<'a> Renderer<'a> {
         }
         None
     }
+}
+
+#[derive(Clone, Copy)]
+enum AxisAnchor {
+    Start,
+    Center,
+    End,
 }
 
 #[derive(Copy, Clone)]
@@ -255,7 +302,8 @@ impl From<&Size> for ConcreteSize {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
-    use super::Renderer;
+    use super::{ConcreteSize, Renderer};
+    use crate::{Layer, LayerOffset, LayerOrigin};
     use std::{collections::HashSet, path::PathBuf, sync::Arc};
 
     use fontsource_downloader::FontSourceClient;
@@ -274,5 +322,42 @@ mod tests {
             fontsource_client: &FontSourceClient::new().unwrap(),
         };
         assert!(renderer.find_ext_resource_path("nonexistent.png").is_none());
+    }
+
+    #[test]
+    fn all_layer_origins_resolve_offsets() {
+        let layout_size = ConcreteSize {
+            width: 100,
+            height: 80,
+        };
+        let layer_size = ConcreteSize {
+            width: 20,
+            height: 10,
+        };
+        let offset = LayerOffset { x: 3, y: -2 };
+        let cases = [
+            (LayerOrigin::StartTop, LayerOffset { x: 3, y: -2 }),
+            (LayerOrigin::StartCenter, LayerOffset { x: 3, y: 33 }),
+            (LayerOrigin::StartBottom, LayerOffset { x: 3, y: 68 }),
+            (LayerOrigin::CenterTop, LayerOffset { x: 43, y: -2 }),
+            (LayerOrigin::Center, LayerOffset { x: 43, y: 33 }),
+            (LayerOrigin::CenterCenter, LayerOffset { x: 43, y: 33 }),
+            (LayerOrigin::CenterBottom, LayerOffset { x: 43, y: 68 }),
+            (LayerOrigin::EndTop, LayerOffset { x: 83, y: -2 }),
+            (LayerOrigin::EndCenter, LayerOffset { x: 83, y: 33 }),
+            (LayerOrigin::EndBottom, LayerOffset { x: 83, y: 68 }),
+        ];
+
+        for (origin, expected) in cases {
+            let layer = Layer {
+                origin,
+                offset,
+                ..Default::default()
+            };
+            assert_eq!(
+                Renderer::resolve_layer_offset(&layer, layout_size, layer_size),
+                expected
+            );
+        }
     }
 }

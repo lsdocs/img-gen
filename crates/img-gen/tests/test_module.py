@@ -18,6 +18,7 @@ CLASSES = [
     "IrregularPolygonSides",
     "Layer",
     "Offset",
+    "LayerOrigin",
     "Layout",
     "Line",
     "LinearGradient",
@@ -42,3 +43,8 @@ def test_module_exports():
     for name in CLASSES:
         cls = getattr(img_gen, name)
         assert cls.__module__ == "img_gen", name
+
+
+def test_layer_origin_constructor():
+    layer = img_gen.Layer(origin=img_gen.LayerOrigin.EndBottom)
+    assert layer.origin == img_gen.LayerOrigin.EndBottom

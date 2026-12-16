@@ -1,5 +1,5 @@
 use super::{ConcreteSize, Renderer, ellipse::arc_path};
-use crate::{Arc, Corners, ImgGenRendererError, Layer, Result};
+use crate::{Arc, Corners, ImgGenRendererError, Layer, LayerOffset, Result};
 use image::RgbaImage;
 use resvg::tiny_skia::PathBuilder;
 
@@ -8,6 +8,7 @@ impl Renderer<'_> {
         &self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         if let Some(l) = layer.rectangle.as_ref() {
@@ -88,7 +89,7 @@ impl Renderer<'_> {
                 pb.finish()
                     .ok_or(ImgGenRendererError::InvalidPathBounds { shape: "rectangle" })?
             };
-            Self::render_shape(path, &l.color, size, &layer.offset, &l.border, canvas)?;
+            Self::render_shape(path, &l.color, size, &offset, &l.border, canvas)?;
         }
         Ok(())
     }

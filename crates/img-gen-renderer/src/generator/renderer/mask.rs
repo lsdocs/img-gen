@@ -8,6 +8,7 @@ impl Renderer<'_> {
         &mut self,
         layer: &Layer,
         mask: &Mask,
+        layer_offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         let mut mask_canvas = RgbaImage::new(canvas.width(), canvas.height());
@@ -15,9 +16,10 @@ impl Renderer<'_> {
         let mask_layer = Layer {
             size: mask_size,
             offset: LayerOffset {
-                x: layer.offset.x.saturating_add(mask.offset.x),
-                y: layer.offset.y.saturating_add(mask.offset.y),
+                x: layer_offset.x.saturating_add(mask.offset.x),
+                y: layer_offset.y.saturating_add(mask.offset.y),
             },
+            origin: Default::default(),
             background: mask.background.clone(),
             rectangle: mask.rectangle.clone(),
             ellipse: mask.ellipse.clone(),
@@ -27,7 +29,7 @@ impl Renderer<'_> {
             mask: None,
         };
         let mask_size = ConcreteSize::for_layer(mask_layer.size, ConcreteSize::for_canvas(canvas));
-        self.render_layer_unmasked(&mask_layer, mask_size, &mut mask_canvas)
+        self.render_layer_unmasked(&mask_layer, mask_size, mask_layer.offset, &mut mask_canvas)
             .await?;
 
         for (layer_px, mask_px) in canvas.pixels_mut().zip(mask_canvas.pixels()) {

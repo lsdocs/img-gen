@@ -1,5 +1,5 @@
 use super::{ConcreteSize, Renderer};
-use crate::{ImgGenRendererError, Layer, Result};
+use crate::{ImgGenRendererError, Layer, LayerOffset, Result};
 use image::RgbaImage;
 use img_gen_spec::PolygonSides;
 use resvg::tiny_skia::PathBuilder;
@@ -9,6 +9,7 @@ impl Renderer<'_> {
         &self,
         layer: &Layer,
         size: ConcreteSize,
+        offset: LayerOffset,
         canvas: &mut RgbaImage,
     ) -> Result<()> {
         if let Some(l) = layer.polygon.as_ref() {
@@ -65,7 +66,7 @@ impl Renderer<'_> {
                 pb.finish()
                     .ok_or(ImgGenRendererError::InvalidPathBounds { shape: "polygon" })?
             };
-            Self::render_shape(path, &l.color, size, &layer.offset, &l.border, canvas)?
+            Self::render_shape(path, &l.color, size, &offset, &l.border, canvas)?
         }
         Ok(())
     }

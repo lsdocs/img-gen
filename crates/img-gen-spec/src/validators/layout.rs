@@ -8,7 +8,9 @@ use serde::{
 
 use super::{
     SolidColor,
-    layers::{Background, Ellipse, Icon, LayerOffset, Polygon, Rectangle, Size, Typography},
+    layers::{
+        Background, Ellipse, Icon, LayerOffset, LayerOrigin, Polygon, Rectangle, Size, Typography,
+    },
 };
 
 /// An attribute to describe a [`Layer`]'s [`Mask`].
@@ -65,6 +67,12 @@ pub struct Layer {
     /// The layer's [`LayerOffset`].
     #[serde(default)]
     pub offset: LayerOffset,
+
+    /// The point on the layout from which the layer's `offset` is measured.
+    ///
+    /// The layer's own attributes remain positioned relative to its top-left corner.
+    #[serde(default)]
+    pub origin: LayerOrigin,
 
     /// A background attribute for the layer.
     pub background: Option<Background>,
@@ -203,7 +211,7 @@ pub struct Layout {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
-    use super::Debug;
+    use super::{Debug, Layer, LayerOrigin};
 
     fn assert_all_defaults(d: &Debug) {
         assert_eq!(d.grid, Debug::default_grid());
@@ -271,5 +279,20 @@ mod tests {
         // White (255,255,255): luminance ~= 1.0 > 0.451 -> black foreground (L130)
         let d: Debug = serde_saphyr::from_str("color: \"white\"\n").unwrap();
         assert_eq!(d.color.get_foreground_color().to_tuple(), (0, 0, 0, 255));
+    }
+
+    #[test]
+    fn layer_origin_deserialization_and_default() {
+        let layer: Layer = serde_saphyr::from_str("origin: end bottom\n").unwrap();
+        assert_eq!(layer.origin, LayerOrigin::EndBottom);
+
+        let layer: Layer = serde_saphyr::from_str("origin: center\n").unwrap();
+        assert_eq!(layer.origin, LayerOrigin::Center);
+
+        let layer: Layer = serde_saphyr::from_str("origin: center center\n").unwrap();
+        assert_eq!(layer.origin, LayerOrigin::CenterCenter);
+
+        let layer: Layer = serde_saphyr::from_str("{}").unwrap();
+        assert_eq!(layer.origin, LayerOrigin::StartTop);
     }
 }
