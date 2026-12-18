@@ -1645,9 +1645,9 @@ dependencies = [
 
 [[package]]
 name = "octicons-pack"
-version = "19.43.0"
+version = "19.44.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9861b04216456e30fa7db47403c012bc47a0b5c7ef53ec0c012778d02adcdf9b"
+checksum = "b97fa2631f083b05cdec1044235f1e4894c8ff9b8921025f066e6b6c57226a42"
 
 [[package]]
 name = "once_cell"
