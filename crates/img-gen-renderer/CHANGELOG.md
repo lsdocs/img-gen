@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/lsdocs/img-gen/compare/img-gen-renderer/v0.2.4...img-gen-renderer/v0.3.0) - 2026-12-18
+
+### Added
+
+- support relative layer origin offsets ([#109](https://github.com/lsdocs/img-gen/pull/109))
+
+### Fixed
+
+- *(deps)* update rust dependencies ([#103](https://github.com/lsdocs/img-gen/pull/103))
+
+### Other
+
+- [**breaking**] fix resvg 0.51 API compatibility ([#107](https://github.com/lsdocs/img-gen/pull/107))
+- migrate into the lsdocs org; split the Python binding ([#90](https://github.com/lsdocs/img-gen/pull/90))
+- *(deps)* bump the cargo group with 3 updates ([#82](https://github.com/lsdocs/img-gen/pull/82))
+- *(py)* bump pyo3 and friends ([#76](https://github.com/lsdocs/img-gen/pull/76))
+- *(deps)* bump the cargo group with 3 updates ([#72](https://github.com/lsdocs/img-gen/pull/72))
+
 ## [img-gen-renderer/v0.2.4] - 2026-10-10
 
 ### <!-- 6 --> 📦 Dependency updates

@@ -11,6 +11,16 @@ Releases up to 0.2.5 were tagged `img-gen-py/v<version>`; later ones are tagged
 
 ## [Unreleased]
 
+## [0.2.6](https://github.com/lsdocs/img-gen/compare/img-gen-python/v0.2.5...img-gen-python/v0.2.6) - 2026-12-18
+
+### Added
+
+- support relative layer origin offsets ([#109](https://github.com/lsdocs/img-gen/pull/109))
+
+### Other
+
+- migrate into the lsdocs org; split the Python binding ([#90](https://github.com/lsdocs/img-gen/pull/90))
+
 ## [img-gen-py/v0.2.5] - 2026-10-10
 
 ### <!-- 1 --> 🚀 Added
