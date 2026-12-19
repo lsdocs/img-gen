@@ -1,7 +1,7 @@
 [package]
 name = "img-gen-renderer"
 description = "A library to render images from img-gen-spec"
-version = "0.2.4"
+version = "0.3.0"
 readme = "README.md"
 edition = { workspace = true }
 license = { workspace = true }
@@ -19,7 +19,7 @@ directories = "6.0"
 fontawesome-free-pack = "7.3.1"
 fontsource_downloader = { workspace = true }
 image = "0.25.10"
-img-gen-spec = { path = "../img-gen-spec", version = "0.2.4" }
+img-gen-spec = { path = "../img-gen-spec", version = "0.3.0" }
 material-design-icons-pack = "7.4.47"
 octicons-pack = "19.38.0"
 parley = { workspace = true }

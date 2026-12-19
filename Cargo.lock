@@ -1205,7 +1205,7 @@ checksum = "65b27460c2c92b037f3f94c538ed9a3342f3fdf923606781629ccb35f82d042a"
 
 [[package]]
 name = "img-gen"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "img-gen-renderer",
  "img-gen-spec",
@@ -1217,7 +1217,7 @@ dependencies = [
 
 [[package]]
 name = "img-gen-python"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "img-gen",
  "img-gen-renderer",
@@ -1228,7 +1228,7 @@ dependencies = [
 
 [[package]]
 name = "img-gen-renderer"
-version = "0.2.4"
+version = "0.3.0"
 dependencies = [
  "directories",
  "fontawesome-free-pack",
@@ -1250,7 +1250,7 @@ dependencies = [
 
 [[package]]
 name = "img-gen-spec"
-version = "0.2.4"
+version = "0.3.0"
 dependencies = [
  "colorgrad",
  "fontsource_downloader",

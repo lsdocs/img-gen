@@ -1,7 +1,7 @@
 [package]
 name = "img-gen"
 description = "A convenience library that re-exports public API from img-gen-spec and img-gen-renderer"
-version = "0.2.5"
+version = "0.3.0"
 readme = "README.md"
 edition = { workspace = true }
 license = { workspace = true }
@@ -18,8 +18,8 @@ keywords = [
 categories = ["multimedia", "multimedia::images"]
 
 [dependencies]
-img-gen-renderer = { path = "../img-gen-renderer", version = "0.2.4" }
-img-gen-spec = { path = "../img-gen-spec", version = "0.2.4" }
+img-gen-renderer = { path = "../img-gen-renderer", version = "0.3.0" }
+img-gen-spec = { path = "../img-gen-spec", version = "0.3.0" }
 
 [dev-dependencies]
 reqwest = { version = "0.13", features = ["default-tls"] }

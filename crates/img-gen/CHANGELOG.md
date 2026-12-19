@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/lsdocs/img-gen/compare/img-gen/v0.2.5...img-gen/v0.3.0) - 2026-12-18
+
+### Added
+
+- support relative layer origin offsets ([#109](https://github.com/lsdocs/img-gen/pull/109))
+
+### Other
+
+- migrate into the lsdocs org; split the Python binding ([#90](https://github.com/lsdocs/img-gen/pull/90))
+- move the Python module into bindings/python ([#94](https://github.com/lsdocs/img-gen/pull/94))
+- cover image loading errors and conical angles ([#81](https://github.com/lsdocs/img-gen/pull/81))
+
 ## [img-gen/v0.2.5] - 2026-10-10
 
 ### <!-- 6 --> 📦 Dependency updates
