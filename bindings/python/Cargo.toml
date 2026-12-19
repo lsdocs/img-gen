@@ -25,4 +25,11 @@ img-gen-renderer = { path = "../../crates/img-gen-renderer", version = "0.2.4", 
 img-gen-spec = { path = "../../crates/img-gen-spec", version = "0.2.4", features = ["pyo3"] }
 pyo3.workspace = true
 # The wheels' TLS backend (img-gen-renderer downloads fonts with reqwest).
-reqwest = { version = "0.13", features = ["default-tls"] }
+# Use ring rather than the default AWS-LC provider for Zig cross-compilation.
+reqwest = { version = "0.13", default-features = false, features = [
+    "charset",
+    "http2",
+    "rustls-no-provider",
+    "system-proxy",
+] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
