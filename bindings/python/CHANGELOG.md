@@ -11,6 +11,12 @@ Releases up to 0.2.5 were tagged `img-gen-py/v<version>`; later ones are tagged
 
 ## [Unreleased]
 
+## [0.2.7](https://github.com/lsdocs/img-gen/compare/img-gen-python/v0.2.6...img-gen-python/v0.2.7) - 2027-01-01
+
+### Other
+
+- updated the following local packages: img-gen-spec, img-gen-renderer, img-gen
+
 ## [0.2.6](https://github.com/lsdocs/img-gen/compare/img-gen-python/v0.2.5...img-gen-python/v0.2.6) - 2026-12-18
 
 ### Added
