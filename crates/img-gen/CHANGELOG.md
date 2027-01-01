@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1](https://github.com/lsdocs/img-gen/compare/img-gen/v0.3.0...img-gen/v0.3.1) - 2027-01-01
+
+### Other
+
+- updated the following local packages: img-gen-spec, img-gen-renderer
+
 ## [0.3.0](https://github.com/lsdocs/img-gen/compare/img-gen/v0.2.5...img-gen/v0.3.0) - 2026-12-18
 
 ### Added
