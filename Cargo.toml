@@ -15,7 +15,7 @@ repository = "https://github.com/lsdocs/img-gen"
 homepage = "https://lsdocs.github.io/img-gen"
 
 [workspace.dependencies]
-fontsource_downloader = "0.4.0"
+fontsource_downloader = "0.5.0"
 parley = { version = "0.14.0", default-features = false, features = ["std"] }
 # The binding builds abi3 wheels for each target
 # (lsdocs/.github's build-wheels.yml, `--features pyo3/<abi>`).
