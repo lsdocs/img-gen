@@ -44,4 +44,30 @@ when downloading fonts (and their metadata), while rendering an image.
 
 The cache location can be explicitly specified (see `Generator` API docs).
 
+## Fonts
+
+A text's font is a file (`font.path`), one of those given to the `Generator`, or
+else a download from [Fontsource](https://fontsource.org). With `offline`, nothing
+is downloaded:
+
+```rust
+use img_gen_renderer::Generator;
+
+let noto = std::fs::read("noto-sans-latin-400-normal.ttf").unwrap();
+let generator = Generator::new(vec![], None)
+    .unwrap()
+    .with_fonts([noto]) // layouts name it by its family, "Noto Sans"
+    .unwrap()
+    .offline();
+```
+
+`Image::missing_chars` has the characters that no font could draw.
+
+## Features
+
+- `all-image-formats` (default): every image format of the [`image`] crate.
+  Without it there are GIF, JPEG, PNG and WebP, and the executable is some 5 MB
+  smaller.
+
+[`image`]: https://crates.io/crates/image
 [img-gen-spec]: https://crates.io/crates/img-gen-spec

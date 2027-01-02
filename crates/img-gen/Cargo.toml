@@ -18,8 +18,13 @@ keywords = [
 categories = ["multimedia", "multimedia::images"]
 
 [dependencies]
-img-gen-renderer = { path = "../img-gen-renderer", version = "0.3.0" }
+img-gen-renderer = { path = "../img-gen-renderer", version = "0.3.0", default-features = false }
 img-gen-spec = { path = "../img-gen-spec", version = "0.3.0" }
+
+[features]
+default = ["all-image-formats"]
+# Every image format of the `image` crate, not only GIF, JPEG, PNG and WebP.
+all-image-formats = ["img-gen-renderer/all-image-formats"]
 
 [dev-dependencies]
 reqwest = { version = "0.13", features = ["default-tls"] }

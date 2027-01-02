@@ -212,6 +212,8 @@ impl Renderer<'_> {
             font_size: params.font_size,
         };
         let layout = self.build_text_layout(text, layout_params);
+        self.missing_chars
+            .extend(Self::missing_chars(text, &layout));
         let border_width = params.border.map_or(0, |b| b.width.get());
         // Use max_width as the image width when available: after alignment (center/end),
         // glyph run offsets are already relative to the full max_advance container, so
@@ -409,6 +411,11 @@ impl Renderer<'_> {
         {
             return Ok(());
         }
+        if self.offline {
+            return Err(ImgGenRendererError::FontNotGiven {
+                family: font.family.clone(),
+            });
+        }
         let query = to_font_query(font);
         let downloaded_paths = self.fontsource_client.download_font(&query).await?;
         for p in &downloaded_paths {
@@ -574,6 +581,26 @@ impl Renderer<'_> {
             }
         }
         Ok(chars[..lo].iter().collect::<String>() + ELLIPSIS)
+    }
+
+    /// The characters of a laid out `text` that were given no glyph, but for
+    /// those that are not seen.
+    fn missing_chars<'t>(
+        text: &'t str,
+        layout: &Layout<TextBrush>,
+    ) -> impl Iterator<Item = char> + use<'t> {
+        let ranges: Vec<_> = layout
+            .lines()
+            .flat_map(|line| line.runs())
+            .flat_map(|run| run.clusters())
+            .filter(|cluster| cluster.glyphs().any(|glyph| glyph.id == 0))
+            .map(|cluster| cluster.text_range())
+            .collect();
+        ranges
+            .into_iter()
+            .filter_map(move |range| text.get(range))
+            .flat_map(str::chars)
+            .filter(|c| !c.is_whitespace() && !c.is_control() && *c != WBR)
     }
 
     fn layout_true_height(layout: &Layout<TextBrush>) -> f32 {

@@ -128,6 +128,18 @@ pub enum ImgGenRendererError {
     },
 
     // --- Typography and font loading. ---
+    /// Returned when the bytes given for a font hold none.
+    #[error("The bytes given for a font are not a font file")]
+    InvalidFont,
+
+    /// Returned when a text names a font that was not given, and fonts are not
+    /// downloaded.
+    #[error("The font '{family}' was not given, and downloading fonts is turned off")]
+    FontNotGiven {
+        /// The font family that the layout names.
+        family: String,
+    },
+
     /// Returned when a font file cannot be read.
     #[error("Failed to read font file '{path}'")]
     ReadFontFileFailed {
