@@ -5,7 +5,8 @@ use crate::{
 use image::{RgbaImage, imageops::overlay};
 use parley::{
     Alignment, AlignmentOptions, GenericFamily, GlyphRun, Layout, LineHeight, OverflowWrap,
-    PositionedLayoutItem, StyleProperty, TextWrapMode, fontique::Blob,
+    PositionedLayoutItem, StyleProperty, TextWrapMode,
+    fontique::{Blob, FontInfoOverride},
 };
 use resvg::tiny_skia::Color;
 use std::{collections::VecDeque, fs, path::Path, sync::Arc};
@@ -28,6 +29,18 @@ impl Default for TextBrush {
 }
 
 const WBR: char = '\u{200B}';
+
+/// Whether `c` draws nothing by itself: white space, control characters, and
+/// what only joins, splits or varies others.
+fn is_unseen(c: char) -> bool {
+    c.is_whitespace()
+        || c.is_control()
+        || matches!(c,
+            '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}'..='\u{1160}' | '\u{17b4}'..='\u{17b5}'
+            | '\u{180b}'..='\u{180f}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}' | '\u{3164}' | '\u{fe00}'..='\u{fe0f}' | '\u{feff}'
+            | '\u{ffa0}' | '\u{e0000}'..='\u{e0fff}')
+}
 
 #[derive(Clone, Copy)]
 pub(super) struct TextMeasureParams<'a> {
@@ -212,8 +225,7 @@ impl Renderer<'_> {
             font_size: params.font_size,
         };
         let layout = self.build_text_layout(text, layout_params);
-        self.missing_chars
-            .extend(Self::missing_chars(text, &layout));
+        self.note_missing_chars(text, &layout, &params.font.family);
         let border_width = params.border.map_or(0, |b| b.width.get());
         // Use max_width as the image width when available: after alignment (center/end),
         // glyph run offsets are already relative to the full max_advance container, so
@@ -400,7 +412,7 @@ impl Renderer<'_> {
             && let Some(resolved) = self.find_ext_resource_path(&path)
         {
             self.register_font_path(&resolved)?;
-            return Ok(());
+            return self.name_font(&font.family, &resolved);
         }
 
         if self
@@ -412,6 +424,11 @@ impl Renderer<'_> {
             return Ok(());
         }
         if self.offline {
+            if let Some(path) = font.path_buf() {
+                // It may be a path of its own, and else it is the error.
+                self.register_font_path(&path)?;
+                return self.name_font(&font.family, &path);
+            }
             return Err(ImgGenRendererError::FontNotGiven {
                 family: font.family.clone(),
             });
@@ -420,6 +437,26 @@ impl Renderer<'_> {
         let downloaded_paths = self.fontsource_client.download_font(&query).await?;
         for p in &downloaded_paths {
             self.register_font_path(p)?;
+        }
+        Ok(())
+    }
+
+    /// Lets a layout name the font of a file as it likes: without a font of the
+    /// name `family`, no text would be drawn.
+    fn name_font(&mut self, family: &str, path: &Path) -> Result<()> {
+        if self.font_cx.collection.family_by_name(family).is_none() {
+            let font_data =
+                fs::read(path).map_err(|source| ImgGenRendererError::ReadFontFileFailed {
+                    path: path.display().to_string(),
+                    source,
+                })?;
+            let name = FontInfoOverride {
+                family_name: Some(family),
+                ..Default::default()
+            };
+            self.font_cx
+                .collection
+                .register_fonts(Blob::from(font_data), Some(name));
         }
         Ok(())
     }
@@ -436,9 +473,15 @@ impl Renderer<'_> {
                 source,
             }
         })?;
-        self.font_cx
+        let added = self
+            .font_cx
             .collection
             .register_fonts(Blob::from(font_data.clone()), None);
+        if added.is_empty() {
+            return Err(ImgGenRendererError::InvalidFont {
+                font: format!("'{}'", path.display()),
+            });
+        }
         Arc::make_mut(&mut self.svg_fontdb).load_font_data(font_data);
         self.loaded_font_paths.insert(canonical_path);
         Ok(())
@@ -583,24 +626,41 @@ impl Renderer<'_> {
         Ok(chars[..lo].iter().collect::<String>() + ELLIPSIS)
     }
 
-    /// The characters of a laid out `text` that were given no glyph, but for
-    /// those that are not seen.
-    fn missing_chars<'t>(
-        text: &'t str,
-        layout: &Layout<TextBrush>,
-    ) -> impl Iterator<Item = char> + use<'t> {
-        let ranges: Vec<_> = layout
+    /// Keeps the characters of a laid out `text` that the font family does not
+    /// have, but for those that are not seen.
+    fn note_missing_chars(&mut self, text: &str, layout: &Layout<TextBrush>, family: &str) {
+        let clusters: Vec<&str> = layout
             .lines()
             .flat_map(|line| line.runs())
             .flat_map(|run| run.clusters())
             .filter(|cluster| cluster.glyphs().any(|glyph| glyph.id == 0))
-            .map(|cluster| cluster.text_range())
+            .filter_map(|cluster| text.get(cluster.text_range()))
             .collect();
-        ranges
-            .into_iter()
-            .filter_map(move |range| text.get(range))
-            .flat_map(str::chars)
-            .filter(|c| !c.is_whitespace() && !c.is_control() && *c != WBR)
+        if clusters.is_empty() {
+            return;
+        }
+        let fonts: Vec<(Blob<u8>, u32)> = self
+            .font_cx
+            .collection
+            .family_by_name(family)
+            .iter()
+            .flat_map(|family| family.fonts())
+            .filter_map(|font| Some((font.load(None)?, font.index())))
+            .collect();
+        let has = |c: char| {
+            fonts.iter().any(|(data, index)| {
+                swash::FontRef::from_index(data.as_ref(), *index as usize)
+                    .is_some_and(|font| font.charmap().map(c) != 0)
+            })
+        };
+        for cluster in clusters {
+            let seen = || cluster.chars().filter(|c| !is_unseen(*c));
+            // One font has to have a whole cluster (a letter and its accents).
+            // If only some of the family's fonts have each part, name them all.
+            let split = seen().all(has);
+            self.missing_chars
+                .extend(seen().filter(|c| split || !has(*c)));
+        }
     }
 
     fn layout_true_height(layout: &Layout<TextBrush>) -> f32 {

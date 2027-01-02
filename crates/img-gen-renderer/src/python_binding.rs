@@ -53,8 +53,8 @@ impl Image {
             .map_err(|e| PyOSError::new_err(e.to_string()))
     }
 
-    /// The characters of the layout's texts that no font has, which are not drawn
-    /// as they should be.
+    /// The characters of the layout's texts that their font families do not have,
+    /// which are not drawn as they should be.
     #[getter(missing_chars)]
     pub fn get_missing_chars_py(&self) -> Vec<char> {
         self.missing_chars.iter().copied().collect()

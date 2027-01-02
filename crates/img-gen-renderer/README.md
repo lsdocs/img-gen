@@ -61,7 +61,8 @@ let generator = Generator::new(vec![], None)
     .offline();
 ```
 
-`Image::missing_chars` has the characters that no font could draw.
+`Image::missing_chars` has the characters that the font family of their text does
+not have.
 
 ## Features
 

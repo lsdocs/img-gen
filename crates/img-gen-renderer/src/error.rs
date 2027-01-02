@@ -128,9 +128,12 @@ pub enum ImgGenRendererError {
     },
 
     // --- Typography and font loading. ---
-    /// Returned when the bytes given for a font hold none.
-    #[error("The bytes given for a font are not a font file")]
-    InvalidFont,
+    /// Returned for a font that cannot be read as one.
+    #[error("{font} is not a font in the format TTF or OTF")]
+    InvalidFont {
+        /// The font's path, or its place among those given.
+        font: String,
+    },
 
     /// Returned when a text names a font that was not given, and fonts are not
     /// downloaded.

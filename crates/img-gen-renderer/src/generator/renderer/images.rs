@@ -144,7 +144,7 @@ impl Renderer<'_> {
         })?;
         for family in &families {
             let given = self
-                .svg_fontdb
+                .given_fontdb
                 .faces()
                 .any(|face| face.families.iter().any(|(name, _)| name == family));
             if self.offline || given {

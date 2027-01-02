@@ -4,7 +4,10 @@ use fontsource_downloader::FontSourceClient;
 use pyo3::prelude::*;
 
 use image::RgbaImage;
-use parley::{FontContext, fontique::Blob};
+use parley::{
+    FontContext,
+    fontique::{Blob, Collection, CollectionOptions},
+};
 use resvg::usvg::fontdb;
 use sha2::{Digest, Sha256};
 use std::{
@@ -62,7 +65,14 @@ impl Generator {
         Ok(Generator {
             external_resource_paths,
             fontdb: Arc::new(fontdb),
-            font_cx: FontContext::new(),
+            // Never the system's fonts, whichever features parley has.
+            font_cx: FontContext {
+                collection: Collection::new(CollectionOptions {
+                    system_fonts: false,
+                    ..Default::default()
+                }),
+                source_cache: Default::default(),
+            },
             offline: false,
             fontsource_client,
             cache_root,
@@ -73,17 +83,32 @@ impl Generator {
     /// file (`ttf`, `otf`, or a collection of them).
     ///
     /// A family may be split into more than one file, each with other letters.
-    /// These fonts are used in place of downloads.
+    /// These fonts are used in place of downloads: in a weight or style that a
+    /// given family does not have, the nearest that it has is drawn. The first
+    /// font also stands in for those that an SVG names and that are missing.
     pub fn with_fonts(mut self, fonts: impl IntoIterator<Item = Vec<u8>>) -> Result<Self> {
-        for font in fonts {
+        for (index, font) in fonts.into_iter().enumerate() {
             let added = self
                 .font_cx
                 .collection
                 .register_fonts(Blob::from(font.clone()), None);
             if added.is_empty() {
-                return Err(ImgGenRendererError::InvalidFont);
+                return Err(ImgGenRendererError::InvalidFont {
+                    font: format!("Given font {}", index + 1),
+                });
             }
-            Arc::make_mut(&mut self.fontdb).load_font_data(font);
+            let fontdb = Arc::make_mut(&mut self.fontdb);
+            let first = fontdb.is_empty();
+            fontdb.load_font_data(font);
+            let family = fontdb
+                .faces()
+                .next()
+                .and_then(|face| face.families.first())
+                .map(|(name, _)| name.clone());
+            if let Some(family) = family.filter(|_| first) {
+                // What usvg falls back to.
+                fontdb.set_serif_family(family);
+            }
         }
         Ok(self)
     }
@@ -91,8 +116,9 @@ impl Generator {
     /// Never download a font.
     ///
     /// A text whose font is neither a file nor one of
-    /// [`with_fonts`](Self::with_fonts) is an error then. In an SVG, a font that
-    /// is missing is ignored.
+    /// [`with_fonts`](Self::with_fonts) is an error then, also that of the labels
+    /// of a layout's `debug`, Roboto. The text of an SVG whose font is missing is
+    /// drawn with the first font that was given, and not at all without one.
     pub fn offline(mut self) -> Self {
         self.offline = true;
         self
@@ -132,8 +158,8 @@ impl Generator {
 pub struct Image {
     /// The raw RGBA pixel buffer for the rendered image.
     pub data: RgbaImage,
-    /// The characters of the layout's texts that no font has, which are not
-    /// drawn as they should be. Texts inside of SVG files are not included.
+    /// The characters of the layout's texts that their font families do not have,
+    /// which are not drawn as they should be. Texts inside of SVG files are not included.
     pub missing_chars: BTreeSet<char>,
 }
 

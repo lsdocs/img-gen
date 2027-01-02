@@ -27,6 +27,8 @@ use crate::{
 };
 
 pub struct Renderer<'a> {
+    /// The fonts that were given, without those loaded since.
+    given_fontdb: Arc<fontdb::Database>,
     svg_fontdb: Arc<fontdb::Database>,
     font_cx: FontContext,
     layout_cx: LayoutContext<typography::TextBrush>,
@@ -34,7 +36,7 @@ pub struct Renderer<'a> {
     loaded_font_paths: HashSet<PathBuf>,
     /// Whether fonts are never downloaded.
     offline: bool,
-    /// The characters drawn so far that no font has.
+    /// The characters drawn so far that their font families do not have.
     pub missing_chars: BTreeSet<char>,
     fontsource_client: &'a FontSourceClient,
     external_resource_paths: &'a [PathBuf],
@@ -49,6 +51,7 @@ impl<'a> Renderer<'a> {
         external_resource_paths: &'a [PathBuf],
     ) -> Self {
         Renderer {
+            given_fontdb: fontdb.clone(),
             svg_fontdb: fontdb,
             font_cx,
             layout_cx: LayoutContext::new(),
@@ -339,6 +342,7 @@ mod tests {
     fn find_non_existent_image() {
         let renderer = Renderer {
             external_resource_paths: &[PathBuf::from("tests")],
+            given_fontdb: Default::default(),
             svg_fontdb: Arc::new(resvg::usvg::fontdb::Database::new()),
             font_cx: FontContext::default(),
             layout_cx: LayoutContext::default(),
