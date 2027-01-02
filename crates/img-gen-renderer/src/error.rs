@@ -128,6 +128,21 @@ pub enum ImgGenRendererError {
     },
 
     // --- Typography and font loading. ---
+    /// Returned for a font that cannot be read as one.
+    #[error("{font} is not a font in the format TTF or OTF")]
+    InvalidFont {
+        /// The font's path, or its place among those given.
+        font: String,
+    },
+
+    /// Returned when a text names a font that was not given, and fonts are not
+    /// downloaded.
+    #[error("The font '{family}' was not given, and downloading fonts is turned off")]
+    FontNotGiven {
+        /// The font family that the layout names.
+        family: String,
+    },
+
     /// Returned when a font file cannot be read.
     #[error("Failed to read font file '{path}'")]
     ReadFontFileFailed {

@@ -41,6 +41,12 @@ def "nur test" [
 }
 
 
+# Test the renderer with only the image formats it always has.
+def "nur test formats" [] {
+    run-cmd cargo test -p img-gen-renderer --no-default-features --lib
+}
+
+
 # Generate detailed coverage report.
 #
 # Applies to only rust sources.
@@ -176,6 +182,7 @@ def "nur ci" [] {
     nur lint --check
     nur test
     nur test lcov
+    nur test formats
     nur test py --clean
     nur pre-commit
 }

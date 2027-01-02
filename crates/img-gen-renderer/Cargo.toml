@@ -18,7 +18,7 @@ keywords = [
 directories = "6.0"
 fontawesome-free-pack = "7.3.1"
 fontsource_downloader = { workspace = true }
-image = "0.25.10"
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 img-gen-spec = { path = "../img-gen-spec", version = "0.3.0" }
 material-design-icons-pack = "7.4.47"
 octicons-pack = "19.38.0"
@@ -34,6 +34,9 @@ thiserror = { workspace = true }
 tokio = { workspace = true, optional = true }
 
 [features]
+default = ["all-image-formats"]
+# Every image format of the `image` crate, not only GIF, JPEG, PNG and WebP.
+all-image-formats = ["image/default"]
 pyo3 = [
 	"dep:pyo3",
 	"dep:pyo3-async-runtimes",

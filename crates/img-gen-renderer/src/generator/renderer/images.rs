@@ -143,6 +143,13 @@ impl Renderer<'_> {
             }
         })?;
         for family in &families {
+            let given = self
+                .given_fontdb
+                .faces()
+                .any(|face| face.families.iter().any(|(name, _)| name == family));
+            if self.offline || given {
+                continue;
+            }
             let font = crate::Font::from_family_style(family.to_string(), None);
             let query = super::fonts::to_font_query(&font);
             let downloaded_paths = self.fontsource_client.download_font(&query).await?;

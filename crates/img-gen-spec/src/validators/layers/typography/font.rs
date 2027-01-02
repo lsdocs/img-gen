@@ -61,7 +61,7 @@ impl Weight {
     pub(crate) fn parse(value: &str) -> Option<Self> {
         match value.trim().to_lowercase().as_str() {
             "thin" | "100" => Some(Weight::Thin),
-            "extra-light" | "extra light" | "200" => Some(Weight::Thin), // Alias for Thin
+            "extra-light" | "extra light" | "200" => Some(Weight::ExtraLight),
             "light" | "300" => Some(Weight::Light),
             "normal" | "regular" | "400" => Some(Weight::Regular),
             "medium" | "500" => Some(Weight::Medium),
@@ -318,6 +318,9 @@ mod tests {
     #[test]
     fn weight_from_str() {
         assert_eq!(Weight::from("thin"), Weight::Thin);
+        for name in ["extra-light", "extra light", "200"] {
+            assert_eq!(Weight::from(name), Weight::ExtraLight);
+        }
         assert_eq!(Weight::from("light"), Weight::Light);
         assert_eq!(Weight::from("regular"), Weight::Regular);
         assert_eq!(Weight::from("medium"), Weight::Medium);

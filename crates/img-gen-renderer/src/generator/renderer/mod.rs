@@ -6,7 +6,11 @@ mod mask;
 mod polygon;
 mod rectangle;
 mod typography;
-use std::{collections::HashSet, path::PathBuf, sync::Arc};
+use std::{
+    collections::{BTreeSet, HashSet},
+    path::PathBuf,
+    sync::Arc,
+};
 
 use fontsource_downloader::FontSourceClient;
 use image::{ImageBuffer, Pixel, RgbaImage, imageops::overlay};
@@ -23,11 +27,17 @@ use crate::{
 };
 
 pub struct Renderer<'a> {
+    /// The fonts that were given, without those loaded since.
+    given_fontdb: Arc<fontdb::Database>,
     svg_fontdb: Arc<fontdb::Database>,
     font_cx: FontContext,
     layout_cx: LayoutContext<typography::TextBrush>,
     scale_cx: ScaleContext,
     loaded_font_paths: HashSet<PathBuf>,
+    /// Whether fonts are never downloaded.
+    offline: bool,
+    /// The characters drawn so far that their font families do not have.
+    pub missing_chars: BTreeSet<char>,
     fontsource_client: &'a FontSourceClient,
     external_resource_paths: &'a [PathBuf],
 }
@@ -35,15 +45,20 @@ pub struct Renderer<'a> {
 impl<'a> Renderer<'a> {
     pub fn new(
         fontdb: Arc<fontdb::Database>,
+        font_cx: FontContext,
+        offline: bool,
         fontsource_client: &'a FontSourceClient,
         external_resource_paths: &'a [PathBuf],
     ) -> Self {
         Renderer {
+            given_fontdb: fontdb.clone(),
             svg_fontdb: fontdb,
-            font_cx: FontContext::new(),
+            font_cx,
             layout_cx: LayoutContext::new(),
             scale_cx: ScaleContext::new(),
             loaded_font_paths: HashSet::new(),
+            offline,
+            missing_chars: BTreeSet::new(),
             fontsource_client,
             external_resource_paths,
         }
@@ -327,11 +342,14 @@ mod tests {
     fn find_non_existent_image() {
         let renderer = Renderer {
             external_resource_paths: &[PathBuf::from("tests")],
+            given_fontdb: Default::default(),
             svg_fontdb: Arc::new(resvg::usvg::fontdb::Database::new()),
             font_cx: FontContext::default(),
             layout_cx: LayoutContext::default(),
             scale_cx: ScaleContext::default(),
             loaded_font_paths: HashSet::new(),
+            offline: false,
+            missing_chars: Default::default(),
             fontsource_client: &FontSourceClient::new().unwrap(),
         };
         assert!(renderer.find_ext_resource_path("nonexistent.png").is_none());

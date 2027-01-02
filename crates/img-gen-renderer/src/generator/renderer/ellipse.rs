@@ -266,6 +266,8 @@ mod tests {
         let fontsource_client = FontSourceClient::new().unwrap();
         let renderer = Renderer::new(
             std::sync::Arc::new(resvg::usvg::fontdb::Database::new()),
+            parley::FontContext::new(),
+            false,
             &fontsource_client,
             &[],
         );
@@ -300,6 +302,8 @@ mod tests {
         let fontsource_client = FontSourceClient::new().unwrap();
         let renderer = Renderer::new(
             std::sync::Arc::new(resvg::usvg::fontdb::Database::new()),
+            parley::FontContext::new(),
+            false,
             &fontsource_client,
             &[],
         );
